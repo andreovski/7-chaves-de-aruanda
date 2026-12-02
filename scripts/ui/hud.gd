@@ -4,7 +4,9 @@ extends Control
 ## Superior esquerdo: guia de vida (contas), búzios de dash e cargas de cura.
 ## Inferior direito: círculo do Orixá primário com a suprema e círculos das skills do secundário.
 
-const FONT_SIZE := 8
+const FONT_SIZE := 10
+const OUTLINE := 4
+const TEXT_COLOR := Color(1, 1, 1, 0.95)
 
 var player: Player
 
@@ -18,19 +20,33 @@ func _ready() -> void:
 
 	_controls = Label.new()
 	_controls.text = (
-		"A/D mover · Espaço pular · J atacar · Shift dash · U/O skills · H curar"
-		+ " · I suprema · Tab troca secundário · R reiniciar"
+		"A/D mover  Espaço pular  J atacar  Shift dash  U/O skills\n"
+		+ "H curar  I suprema  Tab troca secundário  R reiniciar"
 	)
-	_controls.position = Vector2(8, 346)
-	_controls.add_theme_font_size_override("font_size", 7)
-	_controls.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
+	_controls.position = Vector2(8, 326)
+	_style_label(_controls, 9, Color(1, 1, 1, 0.7))
 	add_child(_controls)
 
 	_state_label = Label.new()
-	_state_label.position = Vector2(520, 6)
-	_state_label.add_theme_font_size_override("font_size", FONT_SIZE)
-	_state_label.add_theme_color_override("font_color", Color(1, 1, 1, 0.6))
+	_state_label.position = Vector2(500, 6)
+	_style_label(_state_label, FONT_SIZE, Color(1, 1, 1, 0.75))
 	add_child(_state_label)
+
+
+func _style_label(label: Label, font_size: int, color: Color) -> void:
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", OUTLINE)
+
+
+## Texto com contorno preto, para ler em cima de qualquer fundo.
+func _text(
+	pos: Vector2, text: String, align: HorizontalAlignment, width: float, color: Color
+) -> void:
+	var font := ThemeDB.fallback_font
+	draw_string_outline(font, pos, text, align, width, FONT_SIZE, OUTLINE, Color.BLACK)
+	draw_string(font, pos, text, align, width, FONT_SIZE, color)
 
 
 func _process(_delta: float) -> void:
@@ -74,9 +90,8 @@ func _draw_heals() -> void:
 
 
 func _draw_orixas() -> void:
-	var font := ThemeDB.fallback_font
 	# Primário: Omolu e a suprema.
-	var c := Vector2(604, 318)
+	var c := Vector2(604, 316)
 	var ratio := player.ultimate_charge / Omolu.ULTIMATE_COST
 	var ult_ready := ratio >= 1.0
 	draw_circle(c, 22.0, Color(0.1, 0.12, 0.13))
@@ -85,46 +100,17 @@ func _draw_orixas() -> void:
 		draw_arc(c, 22.0, -PI / 2.0, -PI / 2.0 + TAU * ratio, 48, Color("e0b84a"), 3.0)
 	if ult_ready:
 		draw_circle(c, 18.0, Color(1.0, 0.85, 0.4, 0.35))
-	draw_string(
-		font,
-		c + Vector2(-22, 4),
-		Omolu.DISPLAY_NAME,
-		HORIZONTAL_ALIGNMENT_CENTER,
-		44,
-		FONT_SIZE,
-		Color.WHITE
-	)
+	_text(c + Vector2(-20, 4), "I", HORIZONTAL_ALIGNMENT_CENTER, 40, TEXT_COLOR)
+	_text(c + Vector2(-40, -28), Omolu.DISPLAY_NAME, HORIZONTAL_ALIGNMENT_CENTER, 80, TEXT_COLOR)
 
-	# Secundário: um círculo por skill.
+	# Secundário: um círculo por skill, com a tecla no meio.
 	var sec := player.secondary
 	for i in sec.skill_count():
-		var sc := Vector2(560 - i * 30, 330)
+		var sc := Vector2(556 - i * 30, 330)
 		var r := sec.ready_ratio(i)
+		var ring_color := Color("c9b6ff") if r >= 1.0 else Color(0.5, 0.5, 0.6)
 		draw_circle(sc, 11.0, Color(0.1, 0.12, 0.13))
-		draw_arc(
-			sc,
-			11.0,
-			-PI / 2.0,
-			-PI / 2.0 + TAU * r,
-			32,
-			Color("c9b6ff") if r >= 1.0 else Color(0.5, 0.5, 0.6),
-			2.0
-		)
-		draw_string(
-			font,
-			sc + Vector2(-11, 3),
-			"U" if i == 0 else "O",
-			HORIZONTAL_ALIGNMENT_CENTER,
-			22,
-			FONT_SIZE,
-			Color.WHITE
-		)
-	draw_string(
-		font,
-		Vector2(470, 312),
-		sec.display_name,
-		HORIZONTAL_ALIGNMENT_RIGHT,
-		108,
-		FONT_SIZE,
-		Color(1, 1, 1, 0.8)
-	)
+		draw_arc(sc, 11.0, -PI / 2.0, -PI / 2.0 + TAU * r, 32, ring_color, 2.0)
+		var key := "U" if i == 0 else "O"
+		_text(sc + Vector2(-11, 4), key, HORIZONTAL_ALIGNMENT_CENTER, 22, TEXT_COLOR)
+	_text(Vector2(420, 308), sec.display_name, HORIZONTAL_ALIGNMENT_RIGHT, 150, TEXT_COLOR)

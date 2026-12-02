@@ -20,7 +20,7 @@ func _ready() -> void:
 	z_index = 10
 	size = Vector2(40, 14)
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_theme_font_size_override("font_size", 10)
+	add_theme_font_size_override("font_size", 12)
 	add_theme_color_override("font_color", color)
 	add_theme_color_override("font_outline_color", Color.BLACK)
 	add_theme_constant_override("outline_size", 3)
