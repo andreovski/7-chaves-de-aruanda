@@ -26,8 +26,8 @@ const PLATFORMS := [
 	Rect2(2160, 820, 280, 16),
 	Rect2(3000, 900, 280, 16),
 	Rect2(3420, 800, 240, 16),
-	Rect2(4140, 900, 220, 16),
-	Rect2(4620, 900, 220, 16),
+	# A arena do chefe fica sem plataformas: o chefe tem 160 px e atravessaria
+	# qualquer plataforma ao alcance do pulo. A onda de choque se pula do chão.
 ]
 
 var _world: StaticBody2D
