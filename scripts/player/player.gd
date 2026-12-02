@@ -10,32 +10,33 @@ signal died
 
 enum State { NORMAL, DASH, ATTACK, HURT, DEAD, SKILL }
 
-const BODY_SIZE := Vector2(14, 40)
+## Corpo de colisão. A arte do Benedito terá cerca de 96 px de altura.
+const BODY_SIZE := Vector2(28, 80)
 
 ## Combo da arma do Orixá primário. Os valores ficam em scripts/orixas/omolu.gd.
 const COMBO := Omolu.XAXARA
 
 @export_group("Movimento")
-@export var run_speed := 150.0
-@export var ground_accel := 1400.0
-@export var ground_friction := 1800.0
-@export var air_accel := 900.0
-@export var air_friction := 500.0
+@export var run_speed := 300.0
+@export var ground_accel := 2800.0
+@export var ground_friction := 3600.0
+@export var air_accel := 1800.0
+@export var air_friction := 1000.0
 
 @export_group("Pulo")
 ## Altura máxima do pulo em pixels.
-@export var jump_height := 64.0
+@export var jump_height := 128.0
 ## Tempo até o topo do pulo, em segundos.
 @export var time_to_apex := 0.35
 @export var fall_gravity_multiplier := 1.6
 ## Quanto da velocidade sobra ao soltar o pulo cedo.
 @export var jump_cut_multiplier := 0.45
-@export var max_fall_speed := 420.0
+@export var max_fall_speed := 840.0
 @export var coyote_time := 0.1
 @export var jump_buffer_time := 0.12
 
 @export_group("Dash")
-@export var dash_speed := 380.0
+@export var dash_speed := 760.0
 @export var dash_duration := 0.16
 ## Invulnerabilidade a partir do início do dash. Um pouco maior que o dash perdoa erros por pouco.
 @export var dash_iframes := 0.2
@@ -50,7 +51,7 @@ const COMBO := Omolu.XAXARA
 @export var max_health := 100
 @export var hurt_stun_time := 0.25
 @export var hurt_iframes := 0.8
-@export var hurt_knockback := Vector2(160, -140)
+@export var hurt_knockback := Vector2(320, -280)
 
 @export_group("Cura")
 @export var max_heal_charges := 2
@@ -99,7 +100,7 @@ func _ready() -> void:
 	collision_mask = 0
 	set_collision_layer_value(2, true)
 	set_collision_mask_value(1, true)
-	floor_snap_length = 4.0
+	floor_snap_length = 8.0
 
 	var body_shape := CollisionShape2D.new()
 	var body_rect := RectangleShape2D.new()
@@ -112,7 +113,7 @@ func _ready() -> void:
 	hurtbox.set_collision_layer_value(4, true)
 	var hurt_shape := CollisionShape2D.new()
 	var hurt_rect := RectangleShape2D.new()
-	hurt_rect.size = BODY_SIZE - Vector2(2, 4)
+	hurt_rect.size = BODY_SIZE - Vector2(4, 8)
 	hurt_shape.shape = hurt_rect
 	hurt_shape.position = Vector2(0, -BODY_SIZE.y / 2.0)
 	hurtbox.add_child(hurt_shape)
@@ -366,7 +367,10 @@ func _on_hurt(hit: Dictionary) -> void:
 	health = maxi(health - amount, 0)
 	health_changed.emit(health, max_health)
 	DamageNumber.spawn(
-		get_parent(), global_position + Vector2(0, -BODY_SIZE.y - 6), amount, Color(1.0, 0.45, 0.45)
+		get_parent(),
+		global_position + Vector2(0, -BODY_SIZE.y - 12),
+		amount,
+		Color(1.0, 0.45, 0.45)
 	)
 	velocity = Vector2(dir * hurt_knockback.x, hurt_knockback.y)
 	_invuln = hurt_iframes
@@ -422,7 +426,7 @@ func skill_arrow(speed: float, damage: int, tag: String, duration: float) -> voi
 	var arrow := Projectile.new()
 	arrow.source = self
 	arrow.damage = damage
-	arrow.knockback = 40.0
+	arrow.knockback = 80.0
 	arrow.direction = facing
 	arrow.statuses = [{"tag": tag, "duration": duration}]
 	arrow.velocity = Vector2(facing * speed, 0.0)
@@ -430,10 +434,10 @@ func skill_arrow(speed: float, damage: int, tag: String, duration: float) -> voi
 	arrow.set_collision_mask_value(5, true)
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(12, 4)
+	rect.size = Vector2(24, 8)
 	shape.shape = rect
 	arrow.add_child(shape)
-	arrow.position = global_position + Vector2(facing * 10.0, -24.0)
+	arrow.position = global_position + Vector2(facing * 20.0, -48.0)
 	arrow.hit_landed.connect(func(_t: Hurtbox) -> void: add_ultimate(float(damage)))
 	get_parent().add_child(arrow)
 	_lock_in_skill(0.12)
@@ -456,7 +460,7 @@ func _try_heal() -> void:
 	health = mini(health + amount, max_health)
 	health_changed.emit(health, max_health)
 	DamageNumber.spawn(
-		get_parent(), global_position + Vector2(0, -BODY_SIZE.y - 6), amount, Color("7bf0a0")
+		get_parent(), global_position + Vector2(0, -BODY_SIZE.y - 12), amount, Color("7bf0a0")
 	)
 	_lock_in_skill(heal_time)
 
@@ -517,7 +521,7 @@ func _draw() -> void:
 			col = Color("c9b6ff")
 	draw_rect(Rect2(-BODY_SIZE.x / 2.0, -BODY_SIZE.y, BODY_SIZE.x, BODY_SIZE.y), col)
 	# "Olho" indica para onde Benedito está virado.
-	draw_rect(Rect2(facing * 3.0 - 1.5, -34.0, 3.0, 3.0), Color("1b2a30"))
+	draw_rect(Rect2(facing * 6.0 - 3.0, -68.0, 6.0, 6.0), Color("1b2a30"))
 	if hitbox.active:
 		var s := _hitbox_shape.size
 		draw_rect(Rect2(hitbox.position - s / 2.0, s), Color(1.0, 0.8, 0.3, 0.45))
@@ -560,4 +564,4 @@ class Ring:
 
 	func _draw() -> void:
 		var k := _t / 0.25
-		draw_arc(Vector2.ZERO, radius * (0.4 + 0.6 * k), 0.0, TAU, 32, Color(color, 1.0 - k), 2.0)
+		draw_arc(Vector2.ZERO, radius * (0.4 + 0.6 * k), 0.0, TAU, 48, Color(color, 1.0 - k), 4.0)

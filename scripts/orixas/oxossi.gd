@@ -14,6 +14,6 @@ func _init() -> void:
 func _use(i: int, player: Player) -> void:
 	match i:
 		0:
-			player.skill_arrow(420.0, 6, StatusEffects.MARCADO, 5.0)
+			player.skill_arrow(840.0, 6, StatusEffects.MARCADO, 5.0)
 		1:
-			player.skill_leap(Vector2(-220.0, -260.0), 0.25)
+			player.skill_leap(Vector2(-440.0, -520.0), 0.25)

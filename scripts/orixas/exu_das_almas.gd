@@ -12,4 +12,4 @@ func _init() -> void:
 
 
 func _use(_i: int, player: Player) -> void:
-	player.skill_burst(56.0, 8, 220.0, Color("c46bff"))
+	player.skill_burst(112.0, 8, 440.0, Color("c46bff"))

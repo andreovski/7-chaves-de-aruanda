@@ -15,7 +15,10 @@ var _state_label: Label
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# O layout do HUD é pensado em 640x360 e desenhado em escala 2x (tela de 1280x720).
+	position = Vector2.ZERO
+	size = Vector2(640, 360)
+	scale = Vector2(2, 2)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	_controls = Label.new()

@@ -2,7 +2,7 @@ class_name ShakeCamera
 extends Camera2D
 ## Câmera que treme com "trauma" (0 a 1). O tremor cresce com trauma².
 
-@export var max_offset := Vector2(6, 4)
+@export var max_offset := Vector2(12, 8)
 @export var decay := 2.5
 
 var trauma := 0.0

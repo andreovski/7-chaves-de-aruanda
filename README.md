@@ -22,6 +22,10 @@ Roguelite de ação 2D em Godot 4.7. O documento de design (GDD v2) fica no proj
 | Trocar secundário (teste) | Tab | - |
 | Reiniciar a sala | R | Select |
 
+## Escala
+
+Resolução base 1280 x 720, com escala inteira. O corpo do Benedito tem 28 x 80 px, pensado para uma arte de cerca de 96 px. O HUD é desenhado num layout de 640 x 360 em escala 2x.
+
 ## Etapa 2 do MVP: Orixás e status
 
 - **Omolu** como primário. Arma Xaxará: varreduras largas que aplicam **Contaminado** (2 de dano a cada 0,5 s por 4 s).

@@ -25,7 +25,7 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	var d := signf(velocity.x) if velocity.x != 0.0 else 1.0
-	draw_line(Vector2(-10.0 * d, 0), Vector2(2.0 * d, 0), color, 2.0)
+	draw_line(Vector2(-20.0 * d, 0), Vector2(4.0 * d, 0), color, 4.0)
 	draw_colored_polygon(
-		PackedVector2Array([Vector2(6.0 * d, 0), Vector2(1.0 * d, -3), Vector2(1.0 * d, 3)]), color
+		PackedVector2Array([Vector2(12.0 * d, 0), Vector2(2.0 * d, -6), Vector2(2.0 * d, 6)]), color
 	)

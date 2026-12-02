@@ -2,24 +2,24 @@ extends Node2D
 ## Sala de teste da etapa 1 (graybox). Monta paredes, plataformas, espinhos,
 ## bonecos de treino, câmera e HUD em código.
 
-const ROOM_SIZE := Vector2(1280, 540)
+const ROOM_SIZE := Vector2(2560, 1080)
 
 ## Blocos sólidos.
 const SOLIDS := [
-	Rect2(0, 500, 1280, 40),  # chão
-	Rect2(0, 0, 16, 540),  # parede esquerda
-	Rect2(1264, 0, 16, 540),  # parede direita
-	Rect2(0, 0, 1280, 16),  # teto
-	Rect2(320, 452, 96, 48),  # degrau
-	Rect2(1000, 380, 48, 120),  # pilar
+	Rect2(0, 1000, 2560, 80),  # chão
+	Rect2(0, 0, 32, 1080),  # parede esquerda
+	Rect2(2528, 0, 32, 1080),  # parede direita
+	Rect2(0, 0, 2560, 32),  # teto
+	Rect2(640, 904, 192, 96),  # degrau
+	Rect2(2000, 760, 96, 240),  # pilar
 ]
 
 ## Plataformas que dá para atravessar por baixo.
 const PLATFORMS := [
-	Rect2(460, 400, 120, 8),
-	Rect2(620, 330, 120, 8),
-	Rect2(420, 260, 100, 8),
-	Rect2(1060, 300, 140, 8),
+	Rect2(920, 800, 240, 16),
+	Rect2(1240, 660, 240, 16),
+	Rect2(840, 520, 200, 16),
+	Rect2(2120, 600, 280, 16),
 ]
 
 @onready var player: Player = $Player
@@ -40,12 +40,12 @@ func _ready() -> void:
 		_add_rect(world, r, true)
 
 	var spikes := Spikes.new()
-	spikes.position = Vector2(200, 500)
+	spikes.position = Vector2(400, 1000)
 	add_child(spikes)
 
-	for x in [760.0, 880.0]:
+	for x in [1520.0, 1760.0]:
 		var dummy := TrainingDummy.new()
-		dummy.position = Vector2(x, 500)
+		dummy.position = Vector2(x, 1000)
 		add_child(dummy)
 
 	var cam := ShakeCamera.new()
@@ -53,7 +53,7 @@ func _ready() -> void:
 	cam.limit_top = 0
 	cam.limit_right = int(ROOM_SIZE.x)
 	cam.limit_bottom = int(ROOM_SIZE.y)
-	cam.position = Vector2(0, -40)
+	cam.position = Vector2(0, -80)
 	cam.position_smoothing_enabled = true
 	cam.position_smoothing_speed = 10.0
 	player.add_child(cam)
