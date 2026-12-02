@@ -14,19 +14,20 @@ const SOLIDS := [
 	Rect2(5088, 0, 32, 1080),  # parede direita
 	Rect2(0, 0, 5120, 32),  # teto
 	Rect2(640, 904, 192, 96),  # degrau
-	Rect2(2000, 760, 96, 240),  # pilar
+	Rect2(2000, 900, 96, 100),  # pilar
 ]
 
 ## Plataformas que dá para atravessar por baixo.
+## Cada degrau sobe no máximo 100 px (o pulo alcança 128 px).
 const PLATFORMS := [
-	Rect2(920, 800, 240, 16),
-	Rect2(1240, 660, 240, 16),
-	Rect2(840, 520, 200, 16),
-	Rect2(2120, 600, 280, 16),
-	Rect2(3000, 760, 280, 16),
-	Rect2(3420, 620, 240, 16),
-	Rect2(4140, 760, 220, 16),
-	Rect2(4620, 760, 220, 16),
+	Rect2(900, 900, 240, 16),
+	Rect2(1220, 800, 240, 16),
+	Rect2(900, 700, 200, 16),
+	Rect2(2160, 820, 280, 16),
+	Rect2(3000, 900, 280, 16),
+	Rect2(3420, 800, 240, 16),
+	Rect2(4140, 900, 220, 16),
+	Rect2(4620, 900, 220, 16),
 ]
 
 var _world: StaticBody2D
@@ -63,7 +64,7 @@ func _ready() -> void:
 
 	_spawn(AlmaSofredora.new(), Vector2(2700, 1000))
 	_spawn(AlmaSofredora.new(), Vector2(3560, 1000))
-	_spawn(Obsessor.new(), Vector2(3140, 760))
+	_spawn(Obsessor.new(), Vector2(3140, 900))
 	_spawn(Voador.new(), Vector2(3300, 520))
 
 	_boss = BossObsessorCalunga.new()
