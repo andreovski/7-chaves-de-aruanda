@@ -125,6 +125,7 @@ func _ready() -> void:
 
 	hitbox = Hitbox.new()
 	hitbox.source = self
+	hitbox.front_only = true
 	hitbox.set_collision_mask_value(5, true)
 	var hit_shape := CollisionShape2D.new()
 	_hitbox_shape = RectangleShape2D.new()
