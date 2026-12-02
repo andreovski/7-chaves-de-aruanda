@@ -33,6 +33,21 @@ func shake(amount: float) -> void:
 		cam.add_trauma(amount)
 
 
+## Pisca a tela inteira com uma cor (usado na suprema).
+func flash(color: Color, duration: float = 0.35) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 100
+	var rect := ColorRect.new()
+	rect.color = color
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(rect)
+	get_tree().current_scene.add_child(layer)
+	var tw := rect.create_tween()
+	tw.tween_property(rect, "modulate:a", 0.0, duration)
+	tw.tween_callback(layer.queue_free)
+
+
 func reset() -> void:
 	_hitstop_until_msec = 0
 	Engine.time_scale = 1.0

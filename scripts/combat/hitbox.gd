@@ -12,6 +12,8 @@ var knockback := 0.0
 ## 1 ou -1 força a direção do empurrão. 0 calcula pela posição do alvo.
 var direction := 0.0
 var repeat_interval := 0.0
+## Tags aplicadas no alvo: [{"tag": String, "duration": float}]
+var statuses: Array = []
 var active := false
 
 var _hit_this_activation: Array[Hurtbox] = []
@@ -66,6 +68,7 @@ func _physics_process(delta: float) -> void:
 					"knockback": knockback,
 					"direction": dir,
 					"source": source,
+					"statuses": statuses,
 				}
 			)
 		)

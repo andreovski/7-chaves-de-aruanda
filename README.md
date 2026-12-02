@@ -1,10 +1,10 @@
 # Sete Chaves de Aruanda
 
-Roguelite de ação 2D em Godot 4.3. O documento de design (GDD v2) fica no projeto do Claude.
+Roguelite de ação 2D em Godot 4.7. O documento de design (GDD v2) fica no projeto do Claude.
 
 ## Como rodar
 
-1. Abra o Godot 4.3 (ou mais novo) e importe a pasta do repositório (`project.godot`).
+1. Abra o Godot 4.7 (ou mais novo) e importe a pasta do repositório (`project.godot`).
 2. Aperte F5. A cena inicial é `scenes/main.tscn`.
 
 ## Controles
@@ -14,10 +14,31 @@ Roguelite de ação 2D em Godot 4.3. O documento de design (GDD v2) fica no proj
 | Mover | A / D ou setas | Analógico esquerdo ou direcional |
 | Pular (segure para pular mais alto) | Espaço ou K | A |
 | Atacar (aperte de novo para o combo) | J | X |
-| Dash | Shift ou L | RB ou B |
+| Dash | Shift ou L | B |
+| Skill 1 do secundário | U | Y |
+| Skill 2 do secundário | O | RB |
+| Curar (gasta uma carga) | H | LB |
+| Suprema (com o círculo cheio) | I | RT |
+| Trocar secundário (teste) | Tab | - |
 | Reiniciar a sala | R | Select |
 
-## Estado atual: etapa 1 do MVP (graybox)
+## Escala
+
+Resolução base 1280 x 720, com escala inteira. O corpo do Benedito tem 28 x 80 px, pensado para uma arte de cerca de 96 px. O HUD é desenhado num layout de 640 x 360 em escala 2x.
+
+## Etapa 2 do MVP: Orixás e status
+
+- **Omolu** como primário. Arma Xaxará: varreduras largas que aplicam **Contaminado** (2 de dano a cada 0,5 s por 4 s).
+- Suprema **Levantar a Palha** (I): enche ao causar dano. Acerta todos os inimigos por perto, com dano dobrado em quem está contaminado.
+- **Exu das Almas** no secundário: Estalo das Almas (U), um empurrão em volta de Benedito.
+- **Oxóssi** para testar (Tab troca): Flecha do Caçador (U) aplica **Marcado**; Salto do Mato (O) pula para trás invulnerável.
+- **Marcado**: o próximo golpe é crítico (dano dobrado). Se o alvo também estiver contaminado, solta uma explosão de peste que contamina quem está perto.
+- **Contágio**: um inimigo que morre contaminado passa a tag para os vizinhos.
+- **2 cargas de cura** (H), cada uma recupera 40% da vida.
+
+Como testar a sinergia: com Oxóssi, bata com o Xaxará num boneco, atire a flecha nele e bata de novo.
+
+## Etapa 1 do MVP (graybox)
 
 - Movimento com aceleração, pulo de altura variável, coyote time e buffer de pulo.
 - Dash com i-frames e 2 cargas que recarregam (búzios no HUD).
@@ -30,7 +51,7 @@ Para ver as áreas de colisão, ligue **Depurar > Formas de Colisão Visíveis**
 
 ## Onde ajustar o "feel"
 
-Selecione o nó `Player` em `scenes/main.tscn`. Velocidade, pulo, dash e vida aparecem no Inspector, separados por grupo. Os golpes do combo ficam na constante `COMBO` de `scripts/player/player.gd`.
+Selecione o nó `Player` em `scenes/main.tscn`. Velocidade, pulo, dash e vida aparecem no Inspector, separados por grupo. Os golpes do Xaxará e a suprema ficam em `scripts/orixas/omolu.gd`. As tags de status ficam em `scripts/combat/status_effects.gd`.
 
 ## Estrutura
 
@@ -38,7 +59,8 @@ Selecione o nó `Player` em `scenes/main.tscn`. Velocidade, pulo, dash e vida ap
 scenes/           main.tscn (sala de teste), player.tscn
 scripts/autoload/ input_setup.gd (mapa de controles), juice.gd (hit stop e tremida)
 scripts/player/   player.gd
-scripts/combat/   hitbox.gd, hurtbox.gd
+scripts/combat/   hitbox.gd, hurtbox.gd, projectile.gd, status_effects.gd
+scripts/orixas/   omolu.gd (arma e suprema), secondary_orixa.gd, exu_das_almas.gd, oxossi.gd
 scripts/enemies/  training_dummy.gd
 scripts/world/    spikes.gd
 scripts/fx/       shake_camera.gd, damage_number.gd
