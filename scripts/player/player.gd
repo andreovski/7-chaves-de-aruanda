@@ -7,6 +7,7 @@ extends CharacterBody2D
 signal health_changed(current: int, maximum: int)
 signal dash_charges_changed(current: int, maximum: int)
 signal died
+signal axe_changed(amount: int)
 
 enum State { NORMAL, DASH, ATTACK, HURT, DEAD, SKILL }
 
@@ -65,6 +66,8 @@ var health := 0
 var dash_charges := 0
 
 var heal_charges := 0
+## Moeda da run. Perde tudo na morte (GDD seção 5).
+var axe := 0
 var ultimate_charge := 0.0
 var secondary: SecondaryOrixa
 
@@ -133,7 +136,9 @@ func _ready() -> void:
 	health = max_health
 	dash_charges = max_dash_charges
 	heal_charges = max_heal_charges
-	_secondaries = [ExuDasAlmas.new(), Oxossi.new()]
+	_secondaries = [ExuDasAlmas.new()]
+	if SaveData.is_unlocked("oxossi"):
+		_secondaries.append(Oxossi.new())
 	secondary = _secondaries[0]
 
 
@@ -484,6 +489,27 @@ func _try_ultimate() -> void:
 		if e.has_method("receive_area_effect"):
 			e.receive_area_effect(dmg, "", 0.0)
 	_lock_in_skill(0.3)
+
+
+func add_axe(amount: int) -> void:
+	axe += amount
+	axe_changed.emit(axe)
+
+
+func has_secondary(display_name: String) -> bool:
+	for s in _secondaries:
+		if s.display_name == display_name:
+			return true
+	return false
+
+
+## Libera Oxóssi no slot secundário (depois do primeiro chefe) e já equipa.
+func unlock_oxossi() -> void:
+	SaveData.unlock("oxossi")
+	if not has_secondary("Oxóssi"):
+		_secondaries.append(Oxossi.new())
+	_secondary_index = _secondaries.size() - 1
+	secondary = _secondaries[_secondary_index]
 
 
 func _swap_secondary() -> void:

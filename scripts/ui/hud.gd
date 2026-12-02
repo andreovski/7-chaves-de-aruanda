@@ -9,9 +9,12 @@ const OUTLINE := 4
 const TEXT_COLOR := Color(1, 1, 1, 0.95)
 
 var player: Player
+var boss: BossObsessorCalunga
 
 var _controls: Label
 var _state_label: Label
+var _banner: Label
+var _banner_tween: Tween
 
 
 func _ready() -> void:
@@ -31,9 +34,28 @@ func _ready() -> void:
 	add_child(_controls)
 
 	_state_label = Label.new()
-	_state_label.position = Vector2(500, 6)
+	_state_label.position = Vector2(540, 40)
 	_style_label(_state_label, FONT_SIZE, Color(1, 1, 1, 0.75))
 	add_child(_state_label)
+
+	_banner = Label.new()
+	_banner.position = Vector2(0, 90)
+	_banner.size = Vector2(640, 20)
+	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_style_label(_banner, 16, Color("f2e6c2"))
+	_banner.modulate.a = 0.0
+	add_child(_banner)
+
+
+## Mostra um aviso grande no meio da tela por alguns segundos.
+func show_banner(text: String) -> void:
+	_banner.text = text
+	if _banner_tween != null:
+		_banner_tween.kill()
+	_banner.modulate.a = 1.0
+	_banner_tween = create_tween()
+	_banner_tween.tween_interval(2.2)
+	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.6)
 
 
 func _style_label(label: Label, font_size: int, color: Color) -> void:
@@ -65,6 +87,8 @@ func _draw() -> void:
 	_draw_dashes()
 	_draw_heals()
 	_draw_orixas()
+	_draw_loot()
+	_draw_boss()
 
 
 func _draw_health() -> void:
@@ -117,3 +141,35 @@ func _draw_orixas() -> void:
 		var key := "U" if i == 0 else "O"
 		_text(sc + Vector2(-11, 4), key, HORIZONTAL_ALIGNMENT_CENTER, 22, TEXT_COLOR)
 	_text(Vector2(420, 308), sec.display_name, HORIZONTAL_ALIGNMENT_RIGHT, 150, TEXT_COLOR)
+
+
+## Superior direito: Axé da run e chaves conquistadas.
+func _draw_loot() -> void:
+	var gem := Vector2(566, 14)
+	draw_colored_polygon(
+		PackedVector2Array(
+			[gem + Vector2(0, -6), gem + Vector2(5, 0), gem + Vector2(0, 6), gem + Vector2(-5, 0)]
+		),
+		Color("f2c94c")
+	)
+	_text(Vector2(576, 18), "Axé %d" % player.axe, HORIZONTAL_ALIGNMENT_LEFT, 60, TEXT_COLOR)
+	_text(
+		Vector2(560, 34),
+		"Chaves %d/7" % SaveData.key_count(),
+		HORIZONTAL_ALIGNMENT_LEFT,
+		80,
+		TEXT_COLOR
+	)
+
+
+## Topo central: vida do chefe.
+func _draw_boss() -> void:
+	if boss == null or not is_instance_valid(boss) or boss.dead:
+		return
+	var r := Rect2(170, 22, 300, 8)
+	var ratio := clampf(float(boss.health) / float(boss.max_health), 0.0, 1.0)
+	draw_rect(r.grow(1), Color.BLACK)
+	draw_rect(r, Color(0.15, 0.1, 0.12))
+	draw_rect(Rect2(r.position, Vector2(r.size.x * ratio, r.size.y)), Color("b03a48"))
+	draw_line(Vector2(320, 22), Vector2(320, 30), Color(1, 1, 1, 0.5), 1.0)
+	_text(Vector2(170, 18), boss.display_name, HORIZONTAL_ALIGNMENT_CENTER, 300, TEXT_COLOR)

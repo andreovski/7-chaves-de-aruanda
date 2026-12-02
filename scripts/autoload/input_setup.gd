@@ -16,6 +16,8 @@ const KEYS := {
 	"heal": [KEY_H],
 	"swap_secondary": [KEY_TAB],
 	"restart": [KEY_R],
+	"debug_unlock": [KEY_F9],
+	"debug_reset_save": [KEY_F10],
 }
 
 const PAD_BUTTONS := {
