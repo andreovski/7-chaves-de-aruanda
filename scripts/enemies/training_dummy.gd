@@ -1,13 +1,15 @@
 class_name TrainingDummy
 extends CharacterBody2D
-## Boneco de treino: apanha, é empurrado, mostra o dano e recupera a vida sozinho.
+## Boneco de treino: apanha, é empurrado, mostra o dano, carrega tags de status
+## e "morre" (volta com a vida cheia) para testar o contágio do Contaminado.
 
 const SIZE := Vector2(22, 44)
 
-@export var max_health := 300
+@export var max_health := 120
 @export var regen_delay := 2.5
 
 var health := 0
+var status: StatusEffects
 
 var _gravity := 1200.0
 var _flash := 0.0
@@ -15,6 +17,7 @@ var _since_hit := 0.0
 
 
 func _ready() -> void:
+	add_to_group("enemies")
 	collision_layer = 0
 	collision_mask = 0
 	set_collision_layer_value(3, true)
@@ -38,6 +41,11 @@ func _ready() -> void:
 	add_child(hurtbox)
 	hurtbox.hurt.connect(_on_hurt)
 
+	status = StatusEffects.new()
+	status.name = "StatusEffects"
+	add_child(status)
+	status.status_damage.connect(_on_status_damage)
+
 	health = max_health
 
 
@@ -53,18 +61,51 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_hurt(hit: Dictionary) -> void:
-	var amount: int = hit["damage"]
-	var dir: float = hit["direction"]
-	var knockback: float = hit["knockback"]
-	health -= amount
-	if health <= 0:
-		health = max_health
-	_since_hit = 0.0
-	_flash = 0.08
+	var result := status.process_hit(hit)
+	var amount: int = result["damage"]
+	var dir: float = result["direction"]
+	var knockback: float = result["knockback"]
 	velocity.x = dir * knockback
 	if knockback > 200.0:
 		velocity.y = -120.0
-	DamageNumber.spawn(get_parent(), global_position + Vector2(0, -SIZE.y - 6), amount)
+	var tint := Color("f2d04b") if result["crit"] else Color.WHITE
+	_take_damage(amount, tint)
+	if result["burst"]:
+		# Sinergia Marcado + Contaminado: explosão de peste em volta.
+		StatusEffects.affect_area(
+			get_tree(), global_position, 72.0, self, 12, StatusEffects.CONTAMINADO, 4.0
+		)
+		Juice.shake(0.3)
+
+
+func _on_status_damage(amount: int, tag: String) -> void:
+	_take_damage(amount, StatusEffects.color_of(tag))
+
+
+## Chamado por explosões, contágio e pela suprema.
+func receive_area_effect(damage: int, tag: String, duration: float) -> void:
+	status.apply(tag, duration)
+	if damage > 0:
+		_take_damage(damage, Color("ffe9a8"))
+
+
+func _take_damage(amount: int, tint: Color) -> void:
+	health -= amount
+	_since_hit = 0.0
+	_flash = 0.08
+	DamageNumber.spawn(get_parent(), global_position + Vector2(0, -SIZE.y - 6), amount, tint)
+	if health <= 0:
+		_die()
+
+
+func _die() -> void:
+	# Contágio: morrer contaminado passa a tag para quem está perto.
+	if status.has(StatusEffects.CONTAMINADO):
+		StatusEffects.affect_area(
+			get_tree(), global_position, 80.0, self, 0, StatusEffects.CONTAMINADO, 4.0
+		)
+	status.clear()
+	health = max_health
 
 
 func _draw() -> void:
@@ -73,3 +114,7 @@ func _draw() -> void:
 	var ratio := float(health) / float(max_health)
 	draw_rect(Rect2(-14, -SIZE.y - 6, 28, 3), Color(0.1, 0.1, 0.1))
 	draw_rect(Rect2(-14, -SIZE.y - 6, 28.0 * ratio, 3), Color("e0b84a"))
+	var i := 0
+	for tag: String in status.active:
+		draw_circle(Vector2(-10 + i * 7, -SIZE.y - 12), 2.5, StatusEffects.color_of(tag))
+		i += 1
