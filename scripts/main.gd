@@ -3,6 +3,7 @@ extends Node2D
 ## 1. Início com espinhos (teste do dash).  2. Bonecos de treino.
 ## 3. Zona de combate com os 3 inimigos.     4. Arena do chefe, que tranca ao entrar.
 
+const SKY := preload("res://assets/backgrounds/poente_rubro_ceu.png")
 const ROOM_SIZE := Vector2(5120, 1080)
 const ARENA_GATE_X := 3840.0
 const ARENA_TRIGGER_X := 3960.0
@@ -41,7 +42,14 @@ var _gate_closed := false
 
 func _ready() -> void:
 	Juice.reset()
-	RenderingServer.set_default_clear_color(Color("0e1a1f"))
+	RenderingServer.set_default_clear_color(Color("140a16"))
+
+	var sky := ParallaxBand.new()
+	sky.texture = SKY
+	sky.layer = -10
+	sky.factor = 0.05
+	sky.drift = 4.0
+	add_child(sky)
 
 	_world = StaticBody2D.new()
 	_world.collision_layer = 0
@@ -160,13 +168,28 @@ func _add_rect(body: StaticBody2D, rect: Rect2, one_way: bool) -> CollisionShape
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, ROOM_SIZE), Color("13232a"))
-	# Arena do chefe um pouco mais escura.
-	draw_rect(Rect2(ARENA_GATE_X, 0, ROOM_SIZE.x - ARENA_GATE_X, ROOM_SIZE.y), Color("1a1420"))
-	for r: Rect2 in SOLIDS:
-		draw_rect(r, Color("3a4a4f"))
+	# Arena do chefe um pouco mais escura (o céu fica atrás, numa camada própria).
+	draw_rect(
+		Rect2(ARENA_GATE_X, 0, ROOM_SIZE.x - ARENA_GATE_X, ROOM_SIZE.y),
+		Color(0.05, 0.0, 0.06, 0.35)
+	)
+	var floor_rect: Rect2 = SOLIDS[0]
+	RoomArt.draw_props(
+		self,
+		floor_rect.position.y,
+		40.0,
+		ROOM_SIZE.x - 40.0,
+		[SOLIDS[4], SOLIDS[5], Rect2(ARENA_GATE_X - 64, 0, 160, 0), Rect2(360, 0, 200, 0)],
+		7
+	)
+	RoomArt.draw_solid(self, floor_rect, RoomArt.Style.GROUND)
+	RoomArt.draw_solid(self, SOLIDS[1], RoomArt.Style.BRICK)
+	RoomArt.draw_solid(self, SOLIDS[2], RoomArt.Style.BRICK)
+	RoomArt.draw_solid(self, SOLIDS[3], RoomArt.Style.BRICK)
+	RoomArt.draw_solid(self, SOLIDS[4], RoomArt.Style.GROUND, true, true)
+	RoomArt.draw_solid(self, SOLIDS[5], RoomArt.Style.GROUND, true, true)
 	for r: Rect2 in PLATFORMS:
-		draw_rect(r, Color("5b6e73"))
+		RoomArt.draw_platform(self, r)
 	if is_instance_valid(_gate) and not _gate.is_queued_for_deletion():
 		for i in 12:
 			draw_rect(Rect2(ARENA_GATE_X + 4, 32 + i * 80, 24, 64), Color("6b3fa0"))
