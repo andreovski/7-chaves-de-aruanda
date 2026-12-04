@@ -7,7 +7,11 @@ extends Sprite2D
 const SHEET := preload("res://assets/sprites/benedito.png")
 const CELL := 128
 const FEET_Y := 124
-const RUN_FPS := 9.0
+const RUN_FPS := 10.0
+## Ciclo provisório: os quadros 1 e 2 da arte são quase iguais, então o quadro
+## parado entra como passada e o corpo sobe e desce. Trocar quando vier a corrida completa.
+const RUN_CYCLE := [1, 0, 2, 0]
+const RUN_BOB := [0.0, -4.0, 0.0, -4.0]
 const LAND_TIME := 0.08
 
 var player: Player
@@ -36,7 +40,7 @@ func _process(delta: float) -> void:
 	_land = maxf(_land - delta, 0.0)
 
 	var tint := Color.WHITE
-	rotation = 0.0
+	position.y = 0.0
 	match player.state:
 		Player.State.DASH:
 			frame = 7
@@ -69,7 +73,9 @@ func _movement_frame(delta: float, on_floor: bool) -> int:
 		return 3
 	if absf(player.velocity.x) > 20.0:
 		_run_t += delta * RUN_FPS
-		return 1 + int(_run_t) % 2
+		var step := int(_run_t) % RUN_CYCLE.size()
+		position.y = RUN_BOB[step]
+		return RUN_CYCLE[step]
 	_run_t = 0.0
 	return 0
 
