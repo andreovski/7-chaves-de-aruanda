@@ -15,6 +15,8 @@ var repeat_interval := 0.0
 ## Tags aplicadas no alvo: [{"tag": String, "duration": float}]
 var statuses: Array = []
 var active := false
+## Só acerta alvos cujo centro está à frente de quem ataca (golpes corpo a corpo).
+var front_only := false
 
 var _hit_this_activation: Array[Hurtbox] = []
 var _cooldowns: Dictionary = {}
@@ -47,6 +49,8 @@ func _physics_process(delta: float) -> void:
 		var hurtbox := area as Hurtbox
 		if hurtbox == null or hurtbox.get_parent() == source:
 			continue
+		if front_only and _is_behind(hurtbox):
+			continue
 		if repeat_interval > 0.0:
 			if _cooldowns.has(hurtbox):
 				continue
@@ -73,3 +77,10 @@ func _physics_process(delta: float) -> void:
 			)
 		)
 		hit_landed.emit(hurtbox)
+
+
+func _is_behind(hurtbox: Hurtbox) -> bool:
+	var origin := source as Node2D
+	if origin == null or direction == 0.0:
+		return false
+	return (hurtbox.global_position.x - origin.global_position.x) * direction < 0.0

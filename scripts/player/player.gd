@@ -7,6 +7,7 @@ extends CharacterBody2D
 signal health_changed(current: int, maximum: int)
 signal dash_charges_changed(current: int, maximum: int)
 signal died
+signal axe_changed(amount: int)
 
 enum State { NORMAL, DASH, ATTACK, HURT, DEAD, SKILL }
 
@@ -65,6 +66,8 @@ var health := 0
 var dash_charges := 0
 
 var heal_charges := 0
+## Moeda da run. Perde tudo na morte (GDD seção 5).
+var axe := 0
 var ultimate_charge := 0.0
 var secondary: SecondaryOrixa
 
@@ -77,6 +80,7 @@ var _state_time := 0.0
 var _coyote := 0.0
 var _jump_buffer := 0.0
 var _invuln := 0.0
+var _sprite: PlayerSprite
 var _flicker := 0.0
 var _dash_recharge := 0.0
 var _dash_dir := 1.0
@@ -102,6 +106,10 @@ func _ready() -> void:
 	set_collision_mask_value(1, true)
 	floor_snap_length = 8.0
 
+	_sprite = PlayerSprite.new()
+	_sprite.player = self
+	add_child(_sprite)
+
 	var body_shape := CollisionShape2D.new()
 	var body_rect := RectangleShape2D.new()
 	body_rect.size = BODY_SIZE
@@ -122,6 +130,7 @@ func _ready() -> void:
 
 	hitbox = Hitbox.new()
 	hitbox.source = self
+	hitbox.front_only = true
 	hitbox.set_collision_mask_value(5, true)
 	var hit_shape := CollisionShape2D.new()
 	_hitbox_shape = RectangleShape2D.new()
@@ -133,7 +142,9 @@ func _ready() -> void:
 	health = max_health
 	dash_charges = max_dash_charges
 	heal_charges = max_heal_charges
-	_secondaries = [ExuDasAlmas.new(), Oxossi.new()]
+	_secondaries = [ExuDasAlmas.new()]
+	if SaveData.is_unlocked("oxossi"):
+		_secondaries.append(Oxossi.new())
 	secondary = _secondaries[0]
 
 
@@ -486,6 +497,27 @@ func _try_ultimate() -> void:
 	_lock_in_skill(0.3)
 
 
+func add_axe(amount: int) -> void:
+	axe += amount
+	axe_changed.emit(axe)
+
+
+func has_secondary(display_name: String) -> bool:
+	for s in _secondaries:
+		if s.display_name == display_name:
+			return true
+	return false
+
+
+## Libera Oxóssi no slot secundário (depois do primeiro chefe) e já equipa.
+func unlock_oxossi() -> void:
+	SaveData.unlock("oxossi")
+	if not has_secondary("Oxóssi"):
+		_secondaries.append(Oxossi.new())
+	_secondary_index = _secondaries.size() - 1
+	secondary = _secondaries[_secondary_index]
+
+
 func _swap_secondary() -> void:
 	_secondary_index = (_secondary_index + 1) % _secondaries.size()
 	secondary = _secondaries[_secondary_index]
@@ -508,45 +540,20 @@ func _spawn_temp_hitbox(shape: Shape2D, offset: Vector2, lifetime: float) -> Hit
 # --- Visual (graybox) --------------------------------------------------------
 
 
+## O corpo vem do PlayerSprite. Aqui só fica a área do golpe, para depurar.
 func _draw() -> void:
-	var col := Color("e8dcc0")
-	match state:
-		State.DASH:
-			col = Color("5ee7e0")
-		State.HURT:
-			col = Color("ff6b6b")
-		State.DEAD:
-			col = Color(0.4, 0.4, 0.4)
-		State.SKILL:
-			col = Color("c9b6ff")
-	draw_rect(Rect2(-BODY_SIZE.x / 2.0, -BODY_SIZE.y, BODY_SIZE.x, BODY_SIZE.y), col)
-	# "Olho" indica para onde Benedito está virado.
-	draw_rect(Rect2(facing * 6.0 - 3.0, -68.0, 6.0, 6.0), Color("1b2a30"))
 	if hitbox.active:
 		var s := _hitbox_shape.size
 		draw_rect(Rect2(hitbox.position - s / 2.0, s), Color(1.0, 0.8, 0.3, 0.45))
 
 
 func _spawn_ghost() -> void:
-	var g := Ghost.new()
-	g.size = BODY_SIZE
+	var g := _sprite.make_ghost()
 	g.position = global_position
 	get_parent().add_child(g)
-
-
-## Rastro do dash.
-class Ghost:
-	extends Node2D
-	var size := Vector2.ZERO
-
-	func _ready() -> void:
-		z_index = 0
-		var tw := create_tween()
-		tw.tween_property(self, "modulate:a", 0.0, 0.18)
-		tw.tween_callback(queue_free)
-
-	func _draw() -> void:
-		draw_rect(Rect2(-size.x / 2.0, -size.y, size.x, size.y), Color(0.37, 0.9, 0.88, 0.5))
+	var tw := g.create_tween()
+	tw.tween_property(g, "modulate:a", 0.0, 0.18)
+	tw.tween_callback(g.queue_free)
 
 
 ## Anel que se expande (efeito do Estalo das Almas).

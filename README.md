@@ -19,12 +19,24 @@ Roguelite de ação 2D em Godot 4.7. O documento de design (GDD v2) fica no proj
 | Skill 2 do secundário | O | RB |
 | Curar (gasta uma carga) | H | LB |
 | Suprema (com o círculo cheio) | I | RT |
-| Trocar secundário (teste) | Tab | - |
+| Trocar secundário | Tab | - |
+| Debug: liberar Oxóssi / apagar progresso | F9 / F10 | - |
 | Reiniciar a sala | R | Select |
 
 ## Escala
 
-Resolução base 1280 x 720, com escala inteira. O corpo do Benedito tem 28 x 80 px, pensado para uma arte de cerca de 96 px. O HUD é desenhado num layout de 640 x 360 em escala 2x.
+Resolução base 1280 x 720. A janela abre em 1920 x 1080 e a imagem estica para preencher qualquer tamanho de janela, mantendo a proporção. O corpo do Benedito tem 28 x 80 px, pensado para uma arte de cerca de 96 px. O HUD é desenhado num layout de 640 x 360 em escala 2x.
+
+## Etapa 3 do MVP: inimigos e chefe
+
+- **Alma Sofredora** (corpo a corpo): persegue, avisa com brilho vermelho e "!", e dá um bote.
+- **Obsessor** (à distância): mantém distância e atira projéteis.
+- **Voador**: paira acima do jogador e mergulha.
+- **Obsessor da Calunga** (chefe, 700 de vida): investida, salto com onda de choque e rajada de projéteis. Abaixo de 50% de vida entra na fase 2 (mais rápido, onda dupla, rajada de 5).
+- A arena tranca ao entrar e abre quando o chefe cai.
+- Inimigos soltam **Axé** (contador no canto superior direito).
+- A 1ª vitória salva a **chave** (`user://save.cfg`) e libera **Oxóssi** como 2º Orixá. Nas próximas vitórias o chefe dá Axé extra.
+- Oxóssi só aparece no Tab depois de liberado. F9 libera direto, F10 apaga o progresso.
 
 ## Etapa 2 do MVP: Orixás e status
 

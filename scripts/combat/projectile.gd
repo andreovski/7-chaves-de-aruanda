@@ -11,6 +11,7 @@ func _ready() -> void:
 	set_collision_mask_value(1, true)
 	body_entered.connect(func(_body: Node2D) -> void: queue_free())
 	hit_landed.connect(func(_target: Hurtbox) -> void: queue_free())
+	rotation = velocity.angle()
 	activate()
 
 
@@ -24,8 +25,6 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var d := signf(velocity.x) if velocity.x != 0.0 else 1.0
-	draw_line(Vector2(-20.0 * d, 0), Vector2(4.0 * d, 0), color, 4.0)
-	draw_colored_polygon(
-		PackedVector2Array([Vector2(12.0 * d, 0), Vector2(2.0 * d, -6), Vector2(2.0 * d, 6)]), color
-	)
+	# Desenha apontando para +x; a rotação do nó aponta para onde ele voa.
+	draw_line(Vector2(-20, 0), Vector2(4, 0), color, 4.0)
+	draw_colored_polygon(PackedVector2Array([Vector2(12, 0), Vector2(2, -6), Vector2(2, 6)]), color)
