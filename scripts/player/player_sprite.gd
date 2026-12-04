@@ -1,17 +1,17 @@
 class_name PlayerSprite
 extends Sprite2D
-## Desenha Benedito a partir da folha de sprites (8 quadros de 128x128, pés em y = 124).
-## Quadros: 0 parado, 1-2 corrida, 3 agachado, 4 subindo, 5 topo do pulo, 6 caindo, 7 dash.
+## Desenha Benedito a partir da folha de sprites (16 quadros de 128x128, pés em y = 124).
+## Quadros: 0 parado, 1-2 passada antiga, 3 agachado, 4 subindo, 5 topo do pulo, 6 caindo,
+## 7 dash, 8-15 ciclo de corrida.
 ## Ataque, dano e morte ainda não têm arte: usam quadros parecidos com uma cor por cima.
 
 const SHEET := preload("res://assets/sprites/benedito.png")
 const CELL := 128
 const FEET_Y := 124
-const RUN_FPS := 10.0
-## Ciclo provisório: os quadros 1 e 2 da arte são quase iguais, então o quadro
-## parado entra como passada e o corpo sobe e desce. Trocar quando vier a corrida completa.
-const RUN_CYCLE := [1, 0, 2, 0]
-const RUN_BOB := [0.0, -4.0, 0.0, -4.0]
+const FRAME_COUNT := 16
+const RUN_FIRST := 8
+const RUN_FRAMES := 8
+const RUN_FPS := 12.0
 const LAND_TIME := 0.08
 
 var player: Player
@@ -23,7 +23,7 @@ var _land := 0.0
 
 func _ready() -> void:
 	texture = SHEET
-	hframes = 8
+	hframes = FRAME_COUNT
 	centered = false
 	offset = Vector2(-CELL / 2.0, -FEET_Y)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -40,7 +40,6 @@ func _process(delta: float) -> void:
 	_land = maxf(_land - delta, 0.0)
 
 	var tint := Color.WHITE
-	position.y = 0.0
 	match player.state:
 		Player.State.DASH:
 			frame = 7
@@ -73,9 +72,7 @@ func _movement_frame(delta: float, on_floor: bool) -> int:
 		return 3
 	if absf(player.velocity.x) > 20.0:
 		_run_t += delta * RUN_FPS
-		var step := int(_run_t) % RUN_CYCLE.size()
-		position.y = RUN_BOB[step]
-		return RUN_CYCLE[step]
+		return RUN_FIRST + int(_run_t) % RUN_FRAMES
 	_run_t = 0.0
 	return 0
 
