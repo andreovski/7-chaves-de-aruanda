@@ -11,6 +11,10 @@ const TILES := preload("res://assets/tilesets/poente_rubro.png")
 const T := 32.0
 ## Nas plataformas finas, a parte de cima do desenho fica 13 px abaixo do topo do bloco.
 const PLATFORM_TOP := 13.0
+## No bloco de topo, as pontas da grama ocupam os primeiros ~8 px e a faixa firme
+## vem logo abaixo. O chão é desenhado essa altura acima da colisão, para os pés
+## pisarem na grama e não nas pontas dela.
+const GRASS_LIFT := 9.0
 const PROP_SCALE := 3.0
 ## Plataformas e raízes são desenhadas em dobro: em 32 px ficavam finas demais.
 const PLATFORM_SCALE := 2.0
@@ -36,6 +40,8 @@ static func _tile(ci: CanvasItem, pos: Vector2, src: Rect2, limit: Rect2) -> voi
 static func draw_solid(
 	ci: CanvasItem, rect: Rect2, style: Style, left_open := false, right_open := false
 ) -> void:
+	if style == Style.GROUND:
+		rect = Rect2(rect.position - Vector2(0, GRASS_LIFT), rect.size + Vector2(0, GRASS_LIFT))
 	var cols := ceili(rect.size.x / T)
 	var rows := ceili(rect.size.y / T)
 	for j in rows:
@@ -91,6 +97,6 @@ static func draw_props(
 		if is_free:
 			var col := rng.randi_range(0, 7)
 			# A arte do prop encosta na base do bloco (linha 28 de 32).
-			var y := floor_y - size.y + 4.0 * PROP_SCALE
+			var y := floor_y - size.y + 4.0 * PROP_SCALE - GRASS_LIFT * 0.5
 			ci.draw_texture_rect_region(TILES, Rect2(Vector2(x, y), size), _region(col, 6))
 		x += rng.randf_range(140.0, 420.0)
