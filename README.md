@@ -25,7 +25,7 @@ Roguelite de ação 2D em Godot 4.7. O documento de design (GDD v2) fica no proj
 
 ## Escala
 
-Resolução base 1280 x 720, com escala inteira. O corpo do Benedito tem 28 x 80 px, pensado para uma arte de cerca de 96 px. O HUD é desenhado num layout de 640 x 360 em escala 2x.
+Resolução base 1280 x 720. A janela abre em 1920 x 1080 e a imagem estica para preencher qualquer tamanho de janela, mantendo a proporção. O corpo do Benedito tem 28 x 80 px, pensado para uma arte de cerca de 96 px. O HUD é desenhado num layout de 640 x 360 em escala 2x.
 
 ## Etapa 3 do MVP: inimigos e chefe
 

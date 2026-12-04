@@ -11,7 +11,8 @@ const FEET_Y := 124
 const FRAME_COUNT := 16
 const RUN_FIRST := 8
 const RUN_FRAMES := 8
-const RUN_FPS := 12.0
+## Mais rápido que o natural da arte, que tem passada de caminhada.
+const RUN_FPS := 16.0
 const LAND_TIME := 0.08
 
 var player: Player
